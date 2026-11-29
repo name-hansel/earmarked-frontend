@@ -15,33 +15,46 @@ import {useDocumentTitle} from "../../hooks/useDocumentTitle.ts";
 import BackLink from "../../components/back-link/BackLink.tsx";
 import Page from "../../components/page/Page.tsx";
 import EarmarkReview from "../../features/earmark/components/card/EarmarkReview.tsx";
+import {useAlbumEarmark} from "../../features/earmark/hooks/useAlbumEarmark.ts";
 
 export default function AlbumPage() {
     const location = useLocation();
     const {spotifyAlbumId} = useParams<{ spotifyAlbumId: string }>();
-    const {data: album, isPending, isError, error} = useSpotifyAlbum(spotifyAlbumId);
     const backTo = (location.state as { from?: string } | null)?.from ?? "/";
 
-    useDocumentTitle(album?.name)
+    if (!spotifyAlbumId) {
+        return <AlbumAlert backTo={backTo} message="Album not found."/>;
+    }
 
-    if (isPending) {
+    return <AlbumPageContent spotifyAlbumId={spotifyAlbumId} backTo={backTo}/>;
+}
+
+
+function AlbumAlert({backTo, message}: { backTo: string; message: string }) {
+    return <Page>
+        <BackLink backTo={backTo}/>
+        <p className={styles.alert} role="alert">{message}</p>
+    </Page>;
+}
+
+function AlbumPageContent({spotifyAlbumId, backTo}: { spotifyAlbumId: string; backTo: string }) {
+    const {data: album, isPending, isError, error} = useSpotifyAlbum(spotifyAlbumId);
+    const {isPending: isEarmarkPending} = useAlbumEarmark(spotifyAlbumId);
+
+    useDocumentTitle(album?.name);
+
+    if (isPending || isEarmarkPending) {
         return <Page>
             <PageLoader label="Loading album..."/>
-        </Page>
+        </Page>;
     }
 
     if (isError) {
         const code = isAxiosError<ApiErrorBody>(error) ? error.response?.data?.code : undefined;
         const notFound = code === "ALBUM_NOT_FOUND" || code === "VALIDATION_ERROR";
 
-        return (
-            <Page>
-                <BackLink backTo={backTo}/>
-                <p className={styles.alert} role="alert">
-                    {notFound ? "Album not found." : "Couldn't load this album. Please try again."}
-                </p>
-            </Page>
-        );
+        return <AlbumAlert backTo={backTo}
+                           message={notFound ? "Album not found." : "Couldn't load this album. Please try again."}/>;
     }
 
     return <Page>
@@ -60,5 +73,5 @@ export default function AlbumPage() {
         </div>
         <EarmarkReview spotifyAlbumId={album.id}/>
         <AlbumTracks album={album}/>
-    </Page>
+    </Page>;
 }
