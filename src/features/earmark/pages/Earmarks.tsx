@@ -7,13 +7,14 @@ import EarmarksFilter from "../components/earmarks/EarmarksFilter.tsx";
 import {useDocumentTitle} from "../../../hooks/useDocumentTitle.ts";
 import Page from "../../../components/page/Page.tsx";
 import useEarmarkListParams from "../hooks/useEarmarkListParams.ts";
+import {ResetIcon} from "../../../components/Icon.tsx";
 
 export default function Earmarks() {
     useDocumentTitle("Your earmarks")
 
     const {
         sort, searchInput, status, hasNote, hasReview, rating,
-        setSort, setSearch, setStatus, setHasNote, setHasReview, setRating, clearFilters
+        setSort, setSearch, setStatus, setHasNote, setHasReview, setRating, clearFilters, resetAll, isDefaultView
     } = useEarmarkListParams();
     const debouncedQ = useDebounce(searchInput.trim(), 500);
 
@@ -21,6 +22,11 @@ export default function Earmarks() {
         <div className={styles.header}>
             <div className={styles.titleRow}>
                 <h1 className={styles.title}>Your earmarks</h1>
+                <button type="button" className={styles.reset} disabled={isDefaultView}
+                        aria-label="Reset search, filters and sort" onClick={resetAll}>
+                    <ResetIcon className={styles.resetIcon}/>
+                    Reset
+                </button>
             </div>
             <div className={styles.search}>
                 <SearchInput

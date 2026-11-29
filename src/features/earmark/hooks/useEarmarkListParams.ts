@@ -23,14 +23,7 @@ export default function useEarmarkListParams() {
     const hasReview = parseHas(searchParams.get(FILTER_PARAMS.hasReview));
     const rating = parseRatingFilter(searchParams.get(FILTER_PARAMS.rating));
 
-    function clearFilters() {
-        setSearchParams((prev) => {
-            const params = new URLSearchParams(prev);
-            Object.values(FILTER_PARAMS).forEach((param) => params.delete(param));
-
-            return params;
-        }, {replace: true});
-    }
+    const clearFilters = () => removeParams(Object.values(FILTER_PARAMS));
 
     function updateParam(key: string, value: string | undefined) {
         setSearchParams((prev) => {
@@ -46,6 +39,19 @@ export default function useEarmarkListParams() {
         }, {replace: true});
     }
 
+    function removeParams(keys: string[]) {
+        setSearchParams((prev) => {
+            const params = new URLSearchParams(prev);
+            keys.forEach((key) => params.delete(key));
+
+            return params;
+        }, {replace: true});
+    }
+
+    const resetAll = () => removeParams([SORT_PARAM, SEARCH_PARAM, ...Object.values(FILTER_PARAMS)]);
+    const isDefaultView = sort === DEFAULT_EARMARK_SORT && searchInput === ""
+        && status === undefined && hasNote === undefined && hasReview === undefined && rating === undefined;
+
     return {
         sort,
         searchInput,
@@ -60,5 +66,7 @@ export default function useEarmarkListParams() {
         setHasReview: (next: boolean | undefined) => updateParam(FILTER_PARAMS.hasReview, next?.toString()),
         setRating: (next: EarmarkRating | undefined) => updateParam(FILTER_PARAMS.rating, next),
         clearFilters,
+        resetAll,
+        isDefaultView
     };
 }
