@@ -18,8 +18,7 @@ export default function SpotifyAlbumSearch({input, onInputChange}: {
 
     const {data: albums, isFetching, isError, error} = useSpotifyAlbumSearch(debouncedInput);
     const isSearching = input.trim().length > 1;
-    const isPendingSearch = isSearching && (isFetching || debouncedInput.trim() !== input.trim());
-
+    const isPendingSearch = isSearching && (debouncedInput.trim() !== input.trim() || (isFetching && !albums));
     const urlQuery = searchParams.get(SEARCH_PARAM) ?? "";
     const lastWrittenRef = useRef(urlQuery);
 
@@ -46,8 +45,6 @@ export default function SpotifyAlbumSearch({input, onInputChange}: {
         {isPendingSearch && <PageLoader/>}
         {isSearching && isError && <p role="alert">{getSearchErrorMessage(error)}</p>}
         {isSearching && !isPendingSearch && albums?.length === 0 && <p>No albums found.</p>}
-        {
-            isSearching && albums && albums.length > 0 && <SpotifySearchResults albums={albums}/>
-        }
+        {isSearching && !isPendingSearch && albums && albums.length > 0 && <SpotifySearchResults albums={albums}/>}
     </section>
 }
