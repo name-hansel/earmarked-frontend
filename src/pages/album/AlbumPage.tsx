@@ -39,7 +39,12 @@ function AlbumAlert({backTo, message}: { backTo: string; message: string }) {
 
 function AlbumPageContent({spotifyAlbumId, backTo}: { spotifyAlbumId: string; backTo: string }) {
     const {data: album, isPending, isError, error} = useSpotifyAlbum(spotifyAlbumId);
-    const {isPending: isEarmarkPending} = useAlbumEarmark(spotifyAlbumId);
+    const {
+        data: earmarkResponse,
+        isPending: isEarmarkPending,
+        isError: isEarmarkError
+    } = useAlbumEarmark(spotifyAlbumId);
+    const earmark = earmarkResponse?.earmark ?? undefined;
 
     useDocumentTitle(album?.name);
 
@@ -49,7 +54,7 @@ function AlbumPageContent({spotifyAlbumId, backTo}: { spotifyAlbumId: string; ba
         </Page>;
     }
 
-    if (isError) {
+    if (isError || isEarmarkError) {
         const code = isAxiosError<ApiErrorBody>(error) ? error.response?.data?.code : undefined;
         const notFound = code === "ALBUM_NOT_FOUND" || code === "VALIDATION_ERROR";
 
@@ -67,11 +72,11 @@ function AlbumPageContent({spotifyAlbumId, backTo}: { spotifyAlbumId: string; ba
             </div>
             <div className={styles.info}>
                 <AlbumMetadata album={album}/>
-                <EarmarkNote spotifyAlbumId={album.id}/>
-                <AlbumActions album={album}/>
+                {earmark && <EarmarkNote earmark={earmark}/>}
+                <AlbumActions album={album} earmark={earmark}/>
             </div>
         </div>
-        <EarmarkReview spotifyAlbumId={album.id}/>
+        {earmark && <EarmarkReview earmark={earmark}/>}
         <AlbumTracks album={album}/>
     </Page>;
 }

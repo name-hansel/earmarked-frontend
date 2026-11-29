@@ -1,16 +1,15 @@
-import {useAlbumEarmark} from "../../hooks/useAlbumEarmark.ts";
 import styles from "./EarmarkNote.module.css";
+import type {Earmark} from "../../api/earmark.ts";
 
-export default function EarmarkNote({spotifyAlbumId}: { spotifyAlbumId: string }) {
-    const {data} = useAlbumEarmark(spotifyAlbumId);
-    const note = data?.earmark?.note;
-
-    if (note == null) {
+export default function EarmarkNote({earmark}: {
+    earmark: Earmark
+}) {
+    if (earmark.note == null) {
         return null;
     }
 
     return <section className={styles.note}>
         <h2 className={styles.title}>Your note</h2>
-        <p className={styles.text}>{note}</p>
+        <p className={styles.text}>{earmark.note}</p>
     </section>
 }

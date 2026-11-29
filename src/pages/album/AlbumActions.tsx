@@ -4,13 +4,10 @@ import DeleteEarmarkButton from "../../features/earmark/components/buttons/Delet
 import CreateOrEditEarmarkButton from "../../features/earmark/components/buttons/CreateOrEditEarmarkButton.tsx";
 import styles from "./AlbumPage.module.css"
 import ListenedEarmarkButton from "../../features/earmark/components/buttons/ListenedEarmarkButton.tsx";
-import {useAlbumEarmark} from "../../features/earmark/hooks/useAlbumEarmark.ts";
 import EarmarkDateLabel from "../../features/earmark/components/EarmarkDateLabel.tsx";
+import type {Earmark} from "../../features/earmark/api/earmark.ts";
 
-export default function AlbumActions({album}: { album: SpotifyAlbumDetails }) {
-    const {data} = useAlbumEarmark(album.id);
-    const earmark = data?.earmark;
-
+export default function AlbumActions({album, earmark}: { album: SpotifyAlbumDetails, earmark: Earmark | undefined }) {
     return <div className={styles.actions}>
         <div className={styles.earmarkStatus}>
             {earmark && <EarmarkDateLabel earmark={earmark}/>}
