@@ -70,18 +70,20 @@ export default function Login() {
                 />
             </div>
 
-            {errorMessage && <p className={styles.alert} role="alert">{errorMessage}</p>}
-            {
-                isNotActivated && emailToResend && (
-                    <button className={styles.secondary} type="button"
-                            onClick={() => resendActivationMutation.mutate({email: emailToResend})}
-                            disabled={resendActivationMutation.isPending || resendActivationMutation.isSuccess}
-                    >
-                        {
-                            resendActivationMutation.isSuccess ? "Account activation link sent" : resendActivationMutation.isPending ? "Sending..." : "Resend account activation link"
-                        }
-                    </button>)
-            }
+            <div className={styles.feedback}>
+                {errorMessage && <p className={styles.alert} role="alert">{errorMessage}</p>}
+                {
+                    isNotActivated && emailToResend && (
+                        <button className={styles.secondary} type="button"
+                                onClick={() => resendActivationMutation.mutate({email: emailToResend})}
+                                disabled={resendActivationMutation.isPending || resendActivationMutation.isSuccess}
+                        >
+                            {
+                                resendActivationMutation.isSuccess ? "Account activation link sent" : resendActivationMutation.isPending ? "Sending..." : "Resend account activation link"
+                            }
+                        </button>)
+                }
+            </div>
             <button className={styles.submit} type="submit" disabled={loginMutation.isPending}>
                 {loginMutation.isPending ? "Logging in..." : "Login"}
             </button>
